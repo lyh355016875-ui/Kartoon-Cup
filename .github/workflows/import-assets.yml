@@ -1,0 +1,67 @@
+name: Import Kartoon Cup assets
+
+# One-shot importer: the cloud build machine only has a temporary CDN link for the
+# 1 MB single-file game, so this workflow materialises the exact files (verified by
+# SHA-256) into the repository in one commit. Safe to delete afterwards.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and verify files
+        env:
+          MANIFEST: |
+            4eca0982e89f7b81a9498a8575ef98237ce26a81bb677c469a8c24fff37a6335|index.html|https://aka.doubaocdn.com/s/xo5mGfdUVF
+            3dd00e50e62e6f8508ee10cc2dbe7a10c7fde91037121a2b5a27f52e63ab0aeb|docs/title.png|https://aka.doubaocdn.com/s/ZURLce71xT
+            04702badc06b6dfb0a97f5ee409e822db8c86d9096d4f85d0ed9ec4a1c678572|docs/candy_dusk.png|https://aka.doubaocdn.com/s/jw66JDad4a
+            089ce0969b9ab864469bc294d4f0e59b4bada802385ef5567d008f315420f342|docs/candy_night.png|https://aka.doubaocdn.com/s/VCn2GlMvVb
+            6ab2705e63621d4b1a2c8add653b45d6f96e335e5d9b7ed60f2a0fc4d7bdda42|docs/neon_night.png|https://aka.doubaocdn.com/s/5LjelM3KVB
+            c2655755b1ae95f7533612c72058abf7da4ba3d504adf2670cc2f8e12b75006b|docs/snow_night.png|https://aka.doubaocdn.com/s/qtY0N0e8Oh
+            01489c0c2f6c8dd2079a11130684fad04c3fadddb70cc67357d47ca73d3bb24a|docs/settings.png|https://aka.doubaocdn.com/s/NcoUOzGbDK
+            482da71b45acc422e9ebf5a0576d9cd63bbcbcc91f05262d076f20942e78b635|build.mjs|https://aka.doubaocdn.com/s/prme2hiUBK
+            7134e0a36e2077a90856ea12f08d076420a8c858aa07d4078a5ce8321701f75b|package.json|https://aka.doubaocdn.com/s/5NgZRNCfNa
+            7185b5abb99dfc2689d22d6eaa19ae30d50144879210ba88f67783eb206de5cb|src/audio.js|https://aka.doubaocdn.com/s/6KGIF6IpPW
+            6ce34416cfdb158966d5bee615f01a80883bbb211b84b50c9448af63566fbe5c|src/battle.js|https://aka.doubaocdn.com/s/R4qWkbjkSQ
+            ced2c189ba14042096e5bbba5ee8de831fc31743decd5920f505547a13f07376|src/data.js|https://aka.doubaocdn.com/s/11P9WjlaPe
+            6cbf91f3c950ca7ea932fe3c96c1eea4003794951b0b1f07b609a2e33e6a4c4b|src/icons.js|https://aka.doubaocdn.com/s/iJDpBL54d4
+            725da0068978b7c60c7b627b16e7e80cb841662fc57f29d5b54ed4a1da87a581|src/index.template.html|https://aka.doubaocdn.com/s/1UJl9RPn0X
+            eef8af0607d4268148691aa4c0a1756c11535199d78cf9ff4ab50c8d05c8d154|src/main.js|https://aka.doubaocdn.com/s/YY80SnUuvE
+            e8dc470ac5ed78340aa4cb826166550e4907423ace2937960e5103a67cdce01e|src/models.js|https://aka.doubaocdn.com/s/uXDBEG6NQx
+            8a88403dd57a6f8bd22187bee69080f1fce4d4caf22a9c0a35796d902270b348|src/race.js|https://aka.doubaocdn.com/s/VjyUG301kD
+            e5e4d03e394ee2445ab82638a8d44cafda816fd2a90d23dec0b15797b60b687f|src/scenery.js|https://aka.doubaocdn.com/s/EynSUh5fiN
+            112f5a9a095475e46fe056ebe515f47045b82060af381553164f9708b1483cc0|src/showroom.js|https://aka.doubaocdn.com/s/Yv1Ai5WIze
+            fc6461b6a13deab510d777bf00da0c860db334b195535288c56b0f3d450c8e75|src/style.css|https://aka.doubaocdn.com/s/cJ4jWQIdxw
+            bbeb0c6ccc4b56cc4364d5c63f3e5647ad72a197b4a2b4a095d48d27f6cc0922|src/track.js|https://aka.doubaocdn.com/s/hdKuqbLkwh
+        run: |
+          set -euo pipefail
+          while IFS='|' read -r sha path url; do
+            [ -z "$sha" ] && continue
+            mkdir -p "$(dirname "$path")"
+            curl -fsSL --retry 4 --retry-delay 3 --max-time 240 -o "$path" "$url"
+            echo "$sha  $path" | sha256sum -c -
+          done <<< "$MANIFEST"
+
+      - name: Commit imported files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "Import Kartoon Cup game, source archive and screenshots"
+            git push
+          fi
