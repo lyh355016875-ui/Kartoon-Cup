@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12143a">
+<title>卡趣大奖赛 KARTOON CUP — 3D 童话卡丁车</title>
+<style>%%CSS%%</style>
+</head>
+<body>
+<div id="app" class="app">
+  <canvas id="gl" aria-label="卡趣大奖赛游戏画面"></canvas>
+  <div class="canvas-shade"></div>
+  <div id="flash" class="flash"></div>
+
+  <!-- ============================== TITLE ============================== -->
+  <section id="screen-title" class="screen title-screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">K<i></i></span>
+        <div class="brand-txt"><b>KARTOON CUP</b><small>卡趣大奖赛 · SEASON 01</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn touch-only" data-action="rotate" aria-label="全屏横屏"><span class="ico" data-icon="rotate"></span></button>
+        <button class="icon-btn" id="btnSoundTitle" data-action="sound" aria-label="声音开关"><span class="ico" data-icon="sound"></span></button>
+        <button class="icon-btn" data-action="open-guide" aria-label="玩法指南"><span class="ico" data-icon="help"></span></button>
+        <button class="icon-btn" data-action="open-settings" aria-label="设置"><span class="ico" data-icon="gear"></span></button>
+      </div>
+    </header>
+
+    <div class="title-main">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> 3D 童话卡丁车大奖赛 <span class="eyebrow-pill">5 大玩法 · 含彩蛋</span></div>
+        <h1 class="mega-title" aria-label="KARTOON CUP">
+          <span class="ml l1">KARTOON</span>
+          <span class="ml l2">CUP<i class="ml-star">★</i></span>
+        </h1>
+        <div class="cn-title">
+          <span class="cn-badge">卡趣大奖赛</span>
+          <span class="cn-sub">糖果海湾 · 霓虹港湾 · 云端雪峰</span>
+        </div>
+        <p class="hero-sub">踩下油门，甩出漂移小喷，和童话动物车手一起冲过彩虹终点线。</p>
+        <div class="title-cta">
+          <button class="btn btn-primary btn-xl" data-action="goto-garage"><span>开始游戏</span><span class="ico" data-icon="arrowRight"></span></button>
+          <button class="btn btn-ghost btn-lg" data-action="goto-garage" data-mode="gp"><span class="ico" data-icon="trophy"></span><span>大奖赛巡回</span></button>
+        </div>
+        <div class="quick-row">
+          <button class="quick-chip" data-action="goto-garage" data-mode="quick"><span class="ico" data-icon="bolt"></span>快速竞速</button>
+          <button class="quick-chip" data-action="goto-garage" data-mode="gp"><span class="ico" data-icon="trophy"></span>三站大奖赛</button>
+          <button class="quick-chip" data-action="goto-garage" data-mode="time"><span class="ico" data-icon="stopwatch"></span>极速计时</button>
+          <button class="quick-chip" data-action="goto-garage" data-mode="battle"><span class="ico" data-icon="balloon"></span>气球大乱斗</button>
+        </div>
+      </div>
+      <div class="title-side-note" id="titleShowTag">
+        <span class="tag-dot"></span><span id="titleCharName">阿橘 MILO</span><em id="titleThemeName">糖果海湾</em>
+      </div>
+    </div>
+
+    <footer class="title-foot">
+      <div class="foot-meta">
+        <span><b>3</b> 大主题世界</span><span class="sep"></span><span><b>6</b> 位童话车手</span><span class="sep"></span><span><b>4+1</b> 种玩法模式</span>
+      </div>
+      <div class="foot-record" id="titleRecord">—</div>
+    </footer>
+  </section>
+
+  <!-- ============================== GARAGE ============================== -->
+  <section id="screen-garage" class="screen garage-screen hidden">
+    <header class="topbar">
+      <button class="btn btn-glass btn-sm" data-action="goto-title"><span class="ico" data-icon="back"></span><span>返回主页</span></button>
+      <div class="brand small">
+        <span class="brand-mark">K<i></i></span>
+        <div class="brand-txt"><b>准备发车</b><small>RACE SETUP</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn touch-only" data-action="rotate" aria-label="全屏横屏"><span class="ico" data-icon="rotate"></span></button>
+        <button class="icon-btn" data-action="sound" aria-label="声音开关"><span class="ico" data-icon="sound"></span></button>
+        <button class="icon-btn" data-action="open-guide" aria-label="玩法指南"><span class="ico" data-icon="help"></span></button>
+        <button class="icon-btn" data-action="open-settings" aria-label="设置"><span class="ico" data-icon="gear"></span></button>
+      </div>
+    </header>
+
+    <div class="garage-layout">
+      <aside class="setup-panel glass">
+        <div class="panel-scroll" id="garageScroll">
+          <section class="setup-sec">
+            <div class="sec-head"><span class="sec-no">01</span><div><h3>玩法模式</h3><small>GAME MODE</small></div></div>
+            <div id="modeGrid" class="mode-grid"></div>
+          </section>
+
+          <section class="setup-sec">
+            <div class="sec-head"><span class="sec-no">02</span><div><h3>选择车手</h3><small>CHOOSE YOUR DRIVER</small></div></div>
+            <div id="charRow" class="char-row"></div>
+            <div id="charDetail" class="char-detail"></div>
+          </section>
+
+          <section class="setup-sec">
+            <div class="sec-head"><span class="sec-no">03</span><div><h3>主题世界</h3><small>THEME WORLD</small></div></div>
+            <div id="themeRow" class="theme-row"></div>
+            <div id="gpNote" class="gp-note hidden">大奖赛为三站积分巡回：依次挑战 糖果海湾 → 霓虹港湾 → 云端雪峰。</div>
+          </section>
+
+          <section class="setup-sec">
+            <div class="sec-head"><span class="sec-no">04</span><div><h3>赛道长度</h3><small>TRACK LENGTH</small></div></div>
+            <div id="sizeRow" class="size-row"></div>
+            <div id="sizeDesc" class="diff-desc"></div>
+          </section>
+
+          <section class="setup-sec">
+            <div class="sec-head"><span class="sec-no">05</span><div><h3>对手难度</h3><small>DIFFICULTY</small></div></div>
+            <div id="diffRow" class="diff-row"></div>
+            <div id="diffDesc" class="diff-desc"></div>
+          </section>
+        </div>
+        <div class="panel-foot">
+          <div class="setup-summary" id="setupSummary"></div>
+          <button class="btn btn-primary btn-xl btn-block" id="btnStart"><span id="btnStartText">开始比赛</span><span class="ico" data-icon="play"></span></button>
+        </div>
+      </aside>
+
+      <div class="garage-side">
+        <div class="garage-tip glass" id="garageTip">
+          <div class="gt-head"><span class="ico" data-icon="spark"></span> 赛道情报 · WORLD INTEL</div>
+          <div class="gt-name" id="gtName">—</div>
+          <p class="gt-desc" id="gtDesc">—</p>
+          <div class="gt-record" id="gtRecord">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== GUIDE ============================== -->
+  <section id="screen-guide" class="screen guide-screen hidden">
+    <header class="topbar">
+      <button class="btn btn-glass btn-sm" data-action="close-guide"><span class="ico" data-icon="back"></span><span>返回</span></button>
+      <div class="brand small"><span class="brand-mark">K<i></i></span><div class="brand-txt"><b>玩法指南</b><small>HOW TO PLAY</small></div></div>
+      <div class="top-actions"></div>
+    </header>
+    <div class="guide-wrap">
+      <div class="guide-head">
+        <span class="eyebrow"><span class="live-dot"></span> 一分钟上手</span>
+        <h2>欢迎来到卡趣大奖赛</h2>
+        <p>这是一场发生在童话世界里的 3D 卡丁车狂欢。选好车手与赛道，掌握漂移小喷，剩下的就交给油门和一点点胆量。</p>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card glass">
+          <div class="gc-ico" style="--c:#FFD23F"><span class="ico" data-icon="drift"></span></div>
+          <h3>漂移蓄力 · 小喷</h3>
+          <p>高速入弯时按住<strong>漂移键</strong>并打方向，车尾会擦出火花。蓄力越久火花颜色越高级：</p>
+          <div class="level-row"><span class="lv cyan">Lv1 青焰 · 小喷</span><span class="lv orange">Lv2 橙焰 · 强喷</span><span class="lv pink">Lv3 粉焰 · 超级喷</span></div>
+          <p>松开漂移键的瞬间释放小喷加速，出弯直接弹射！落地瞬间按住漂移还能触发<strong>落地喷</strong>。</p>
+        </article>
+        <article class="guide-card glass">
+          <div class="gc-ico" style="--c:#5EE7FF"><span class="ico" data-icon="bolt"></span></div>
+          <h3>赛道机关</h3>
+          <ul class="gc-list">
+            <li><b>加速带</b>　压上去瞬间提速，别错过弯前那一条！</li>
+            <li><b>飞跃跳台</b>　高速冲上跳台腾空，落地继续冲刺。</li>
+            <li><b>道具箱</b>　穿过彩色问号箱随机获得道具，4 秒后重生。</li>
+            <li><b>完美起步</b>　倒计时剩 1 秒内踩下油门，起步自带火箭加速。</li>
+            <li><b>彩虹隧道 · 高架桥</b>　穿过山体隧道和跨海高架，三张地图处处是风景。</li>
+            <li><b>赛道长度</b>　可在车库选择 标准 1.2 km / 加长 2.4 km / 超长 3.6 km，三种长度是各自独立的路线布局（并非等比放大），各自记录最佳成绩。</li>
+            <li><b>极速上限</b>　仪表盘 300 km/h 封顶，漂移小喷与加速带能帮你更快贴近极限；每种长度只保留少量道具箱与加速带，拼的是线路与弯道。</li>
+            <li><b>昼夜光影</b>　在设置中可开启 / 关闭；开启后所有竞速赛道都会随比赛时间从午后流转到金色黄昏、暮色与星夜。</li>
+          </ul>
+        </article>
+        <article class="guide-card glass">
+          <div class="gc-ico" style="--c:#FF5C93"><span class="ico" data-icon="rocket"></span></div>
+          <h3>四大道具</h3>
+          <div class="item-guide" id="itemGuide"></div>
+        </article>
+        <article class="guide-card glass">
+          <div class="gc-ico" style="--c:#9B8CFF"><span class="ico" data-icon="trophy"></span></div>
+          <h3>五种玩法（含彩蛋）</h3>
+          <ul class="gc-list">
+            <li><b>快速竞速</b>　6 车 3 圈单场对决，从第 6 位发车一路超车。</li>
+            <li><b>大奖赛</b>　连续三站积分赛（10-7-5-3-2-1），总分最高者加冕卡趣杯。</li>
+            <li><b>极速计时</b>　独自刷圈，挑战金 / 银 / 铜奖牌与个人最佳纪录。</li>
+            <li><b>气球大乱斗</b>　每人 3 个气球，抢泡泡弹自动追踪对手，击破全部气球活到最后。</li>
+            <li><b>鹈鹕骑行 · 彩蛋</b>　6 只鹈鹕骑自行车比 3 圈，没有道具也不能漂移；沿着同一套昼夜光影从午后一路骑进星夜，看尽黄昏、暮色与车灯亮起的浪漫比赛。</li>
+          </ul>
+        </article>
+        <article class="guide-card glass wide">
+          <div class="gc-ico" style="--c:#2FD9C5"><span class="ico" data-icon="gear"></span></div>
+          <h3>操作方式</h3>
+          <div class="keys-grid">
+            <div><kbd>W</kbd><kbd>↑</kbd><span>油门 / 加速</span></div>
+            <div><kbd>S</kbd><kbd>↓</kbd><span>刹车 / 倒车</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd><span>左右转向</span></div>
+            <div><kbd>Space</kbd><span>按住漂移蓄力，松开小喷</span></div>
+            <div><kbd>E</kbd><span>使用道具（大乱斗发射泡泡）</span></div>
+            <div><kbd>R</kbd><span>复位到赛道中央</span></div>
+            <div><kbd>Esc</kbd><kbd>P</kbd><span>暂停 / 继续</span></div>
+            <div class="touch-note">触屏：左下方向键转向，右下油门 / 刹车 / 漂移 / 道具，默认自动油门，可在设置中调整。</div>
+          </div>
+        </article>
+      </div>
+      <div class="guide-foot">
+        <button class="btn btn-primary btn-lg" data-action="close-guide"><span>明白了，出发！</span><span class="ico" data-icon="arrowRight"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== HUD ============================== -->
+  <section id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="glass-chip place-chip" id="placeChip">
+          <div class="place-label" id="placeLabel">名次</div>
+          <div class="place-main"><span id="placeNum">6</span><small id="placeTotal">/ 6</small></div>
+          <div class="place-sub" id="placeSub">圈数 0 / 3</div>
+        </div>
+        <div class="glass-chip battle-chip hidden" id="battleChip">
+          <div class="balloon-row" id="balloonRow"></div>
+          <div class="battle-sub"><span id="battleAlive">4 人存活</span><b id="battleHits">击破 0</b></div>
+        </div>
+        <canvas id="minimap" class="minimap glass-chip" width="360" height="360"></canvas>
+      </div>
+      <div class="hud-center">
+        <div class="glass-chip timer-chip"><span class="timer-main" id="hudTime">0:00.00</span><span class="timer-sub" id="hudTimeSub">最快单圈 --:--</span></div>
+        <div class="race-meta" id="hudMeta">快速竞速 · 糖果海湾</div>
+        <div class="day-chip glass-chip hidden" id="dayChip"><span class="day-ico" id="dayIco"></span><span id="dayText">午后晴空</span></div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn glass-btn" id="btnPause" aria-label="暂停"><span class="ico" data-icon="pause"></span></button>
+        <button class="item-slot glass-chip" id="itemSlot" aria-label="使用道具">
+          <div class="item-ico" id="itemIcon"></div>
+          <div class="item-name" id="itemName">道具</div>
+          <div class="item-key" id="itemKey">E</div>
+        </button>
+        <div class="aim-label hidden" id="aimLabel"></div>
+        <div class="boost-chip hidden" id="boostChip">加速中</div>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="speedo" id="speedo">
+        <div class="drift-meter" id="driftMeter">
+          <div class="drift-title"><span id="driftLabel">漂移蓄力</span><span id="driftPips">Lv 0</span></div>
+          <div class="drift-track"><i id="driftFill"></i><b class="tick t1"></b><b class="tick t2"></b></div>
+        </div>
+        <div class="speed-box">
+          <svg class="speed-arc" viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" class="arc-bg"/><circle cx="70" cy="70" r="58" class="arc-fg" id="speedArc"/></svg>
+          <div class="speed-num" id="speedNum">0</div><div class="speed-unit">km/h</div>
+        </div>
+      </div>
+      <div class="key-hints" id="keyHints">
+        <span><kbd>W</kbd><kbd>↑</kbd>加速</span><span><kbd>A</kbd><kbd>D</kbd>转向</span><span><kbd>Space</kbd>漂移</span><span><kbd>E</kbd>道具</span><span><kbd>R</kbd>复位</span><span><kbd>Esc</kbd>暂停</span>
+      </div>
+    </div>
+    <div class="wrong-way hidden" id="wrongWay">↺ 逆行！请掉头</div>
+    <div class="touch-controls" id="touchControls">
+      <div class="tc-left">
+        <button class="tc-btn tc-steer" data-touch="left" aria-label="左转">◀</button>
+        <button class="tc-btn tc-steer" data-touch="right" aria-label="右转">▶</button>
+      </div>
+      <div class="tc-right">
+        <button class="tc-btn tc-item" id="tcItem" aria-label="道具"><span class="ico" data-icon="bubble"></span><small>道具</small></button>
+        <button class="tc-btn tc-drift" data-touch="drift">漂移</button>
+        <button class="tc-btn tc-brake" data-touch="brake">刹车</button>
+        <button class="tc-btn tc-accel" data-touch="accel">油门</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== RESULTS ============================== -->
+  <section id="screen-results" class="screen results-screen hidden">
+    <div class="confetti-layer" id="resConfetti"></div>
+    <div class="results-wrap" id="resultsWrap"></div>
+  </section>
+
+  <!-- ============================== PAUSE ============================== -->
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="overlay-card glass">
+      <div class="ov-eyebrow">PAUSED</div>
+      <h2>比赛暂停</h2>
+      <p id="pauseSub">深呼吸，调整好状态再出发。</p>
+      <button class="btn btn-primary btn-lg btn-block" data-action="resume"><span class="ico" data-icon="play"></span><span>继续比赛</span></button>
+      <button class="btn btn-glass btn-lg btn-block" data-action="restart"><span class="ico" data-icon="restart"></span><span>重新开始本局</span></button>
+      <div class="ov-row">
+        <button class="btn btn-glass" data-action="open-settings"><span class="ico" data-icon="gear"></span><span>设置</span></button>
+        <button class="btn btn-glass danger" data-action="quit-race"><span class="ico" data-icon="exit"></span><span>退出比赛</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== SETTINGS ============================== -->
+  <div id="overlay-settings" class="overlay hidden">
+    <div class="overlay-card glass settings-card">
+      <button class="icon-btn ov-close" data-action="close-settings" aria-label="关闭"><span class="ico" data-icon="close"></span></button>
+      <div class="ov-eyebrow">SETTINGS</div>
+      <h2>游戏设置</h2>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="music"></span><div><b>音乐音量</b><small>背景音乐</small></div></div>
+        <div class="set-ctrl"><input type="range" id="setMusic" min="0" max="100" step="1"><output id="setMusicOut">55</output></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="sound"></span><div><b>音效音量</b><small>引擎 / 漂移 / 道具</small></div></div>
+        <div class="set-ctrl"><input type="range" id="setSfx" min="0" max="100" step="1"><output id="setSfxOut">75</output></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="mute"></span><div><b>全部静音</b><small>关闭所有声音</small></div></div>
+        <div class="set-ctrl"><button class="switch" id="setMuted" role="switch" aria-checked="false"><i></i></button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="bolt"></span><div><b>自动油门</b><small>触屏推荐开启，专心转向与漂移</small></div></div>
+        <div class="set-ctrl"><button class="switch" id="setAutoAccel" role="switch" aria-checked="false"><i></i></button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="sun"></span><div><b>昼夜光影</b><small>开启后所有赛道随比赛时间从午后流转到星夜</small></div></div>
+        <div class="set-ctrl"><button class="switch" id="setDayNight" role="switch" aria-checked="true"><i></i></button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="spark"></span><div><b>画面品质</b><small>低配设备可选省电模式</small></div></div>
+        <div class="set-ctrl"><div class="seg" id="setQuality"><button data-q="auto">自动</button><button data-q="high">高清</button><button data-q="low">省电</button></div></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="ico" data-icon="target"></span><div><b>镜头震动</b><small>撞击与加速时的镜头反馈</small></div></div>
+        <div class="set-ctrl"><button class="switch" id="setShake" role="switch" aria-checked="true"><i></i></button></div>
+      </div>
+      <div class="set-foot">
+        <button class="btn btn-glass btn-sm danger" id="btnResetRecords"><span class="ico" data-icon="restart"></span><span>清除全部纪录</span></button>
+        <button class="btn btn-primary btn-lg" data-action="close-settings"><span>完成</span><span class="ico" data-icon="check"></span></button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============================== ROTATE HINT ============================== -->
+  <div id="rotateHint" class="rotate-hint hidden" role="dialog" aria-modal="true" aria-label="横屏游玩提示">
+    <div class="rh-stage"><div class="rh-phone"><i></i></div><span class="rh-arrow">↻</span></div>
+    <div class="rh-title">横屏游玩更带劲</div>
+    <p class="rh-desc">把手机横过来：赛道视野更宽、按键更顺手，还能体验 3.6 km 超长环线。</p>
+    <div class="rh-actions">
+      <button class="btn btn-primary btn-lg" id="btnRotateGo" type="button"><span class="ico" data-icon="rotate"></span><span>一键全屏横屏</span></button>
+      <button class="btn btn-glass btn-sm" id="btnRotateSkip" type="button">继续竖屏游玩</button>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+  <div id="countdown" class="countdown"></div>
+  <div id="loading" class="loading">
+    <div class="loading-box">
+      <div class="loading-logo">K</div>
+      <div class="loading-text">正在搭建童话赛道…</div>
+      <div class="loading-bar"><i></i></div>
+    </div>
+  </div>
+</div>
+<script>%%JS%%</script>
+</body>
+</html>

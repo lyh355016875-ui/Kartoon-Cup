@@ -1,0 +1,13 @@
+{
+  "name": "kartoon-cup",
+  "version": "1.0.0",
+  "description": "Kartoon Cup 卡趣大奖赛 — 3D cartoon fairy-tale kart racer in a single self-contained HTML file (Three.js).",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.20.2",
+    "three": "^0.160.0"
+  }
+}
